@@ -1,0 +1,88 @@
+{
+  "updated": "2026-12-11T06:37:00-06:00",
+  "example": true,
+  "carrier": {
+    "name": "Freshest1 LLC",
+    "contact": "Rodolfo Acosta",
+    "mc": "MC-1792658",
+    "usdot": "4523630"
+  },
+  "truck": {
+    "equipment": "53 ft step deck with ramps",
+    "max_lb": 43000,
+    "twic": true
+  },
+  "search": {
+    "from": "Houston, TX",
+    "deadhead_mi": 150,
+    "window": "pickup in the next 24 hrs"
+  },
+  "notify": {
+    "email": "carlos.gutierrez@econtractors.com",
+    "sms": ""
+  },
+  "loads": [
+    {
+      "id": "example-1",
+      "origin": "Houston, TX",
+      "destination": "Dallas, TX",
+      "pickup": "Dec 16, 6–10 AM",
+      "drop": "Dec 16, 5 PM",
+      "rate": 1250,
+      "rate_per_mile": 4.98,
+      "miles": 251,
+      "weight_lb": 31000,
+      "broker": "Example Heavy Freight",
+      "commodity": "Excavator, drive-on",
+      "deadhead_mi": 9,
+      "load_type": "Full, no tarp",
+      "source": "DAT",
+      "tags": [
+        "STEP DECK",
+        "RAMPS: DRIVE-ON",
+        "9 MI DH"
+      ]
+    },
+    {
+      "id": "example-2",
+      "origin": "Port Houston (Barbours Cut)",
+      "destination": "San Antonio, TX",
+      "pickup": "Dec 16, 7 AM–1 PM",
+      "drop": "Dec 16, by 9 PM",
+      "rate": 1050,
+      "rate_per_mile": 5.07,
+      "miles": 207,
+      "weight_lb": 42500,
+      "broker": "Sample Gulf Logistics",
+      "commodity": "Steel coils, port pull",
+      "deadhead_mi": 26,
+      "load_type": "Full, chains/straps",
+      "source": "Trulos",
+      "tags": [
+        "TWIC REQUIRED",
+        "STEP DECK",
+        "BROKER CREDIT UNKNOWN"
+      ]
+    },
+    {
+      "id": "example-3",
+      "origin": "Baytown, TX",
+      "destination": "Lake Charles, LA",
+      "pickup": "Dec 16, 12–4 PM",
+      "drop": "Dec 17, 7 AM",
+      "rate": 800,
+      "rate_per_mile": 6.15,
+      "miles": 130,
+      "weight_lb": 39000,
+      "broker": "Demo Energy Transport",
+      "commodity": "Pipe bundles",
+      "deadhead_mi": 28,
+      "load_type": "Full, chains, no tarp",
+      "source": "PickATruckload",
+      "tags": [
+        "FLATBED LOAD: FITS STEP DECK",
+        "28 MI DH"
+      ]
+    }
+  ]
+}

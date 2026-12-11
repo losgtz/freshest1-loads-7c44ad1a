@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Load Scout: Next Load</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f172a;color:#e2e8f0;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:900px;margin:0 auto;padding:26px 28px 32px}
+h1{margin:0;font-size:28px;color:#fff}
+.sub{color:#94a3b8;font-size:15px;margin-top:6px}
+.banner{background:#facc15;color:#111;font-weight:bold;text-align:center;padding:9px;border-radius:6px;margin:14px 0;font-size:15px}
+.truck{background:#1e293b;border-radius:10px;padding:11px 16px;margin:14px 0}
+.truck b{color:#e2e8f0;font-size:14px}
+.truck div{color:#cbd5e1;font-size:13px;margin-top:5px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.chip{font:bold 13px Arial,Helvetica,sans-serif;border:1px solid #475569;background:#1e293b;color:#e2e8f0;border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed="true"]{background:#dcfce7;border-color:#dcfce7;color:#166534}
+.chip.twic[aria-pressed="true"]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.minbox{display:flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #475569;border-radius:999px;padding:3px 6px 3px 14px;min-height:40px;font-size:13px;font-weight:bold}
+.minbox select,.minbox input{font:bold 14px Arial,Helvetica,sans-serif;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 8px;min-height:32px}
+.minbox input{width:84px}
+.count{color:#94a3b8;font-size:13px;margin-left:auto}
+h2{font-size:16px;color:#cbd5e1;margin:22px 0 10px;text-transform:uppercase;letter-spacing:.6px}
+.card{background:#fff;color:#0f172a;border-radius:12px;padding:18px 20px 18px 26px;margin-bottom:16px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:8px;background:#22c55e}
+.card.twic::before{background:#3b82f6}
+.card.flat::before{background:#f97316}
+.card.accepted::before{background:#94a3b8}
+.card.accepted{opacity:.92}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.lane{font-size:21px;font-weight:bold;line-height:1.25}
+.arrow{color:#475569;font-weight:normal;padding:0 4px}
+.new{display:inline-block;vertical-align:middle;margin-left:8px;background:#facc15;color:#111;font-size:11px;font-weight:bold;border-radius:999px;padding:3px 8px;letter-spacing:.5px}
+.rate{text-align:right;white-space:nowrap}
+.rate b{display:block;font-size:28px;color:#15803d;line-height:1.1}
+.rate span{font-size:13px;color:#475569}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.grid small{display:block;color:#64748b;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.grid span{font-size:14px}
+.bottom{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:12px;font-weight:bold;border-radius:999px;padding:6px 11px;background:#e2e8f0;color:#334155}
+.tag.eq{background:#dcfce7;color:#166534}
+.tag.twic{background:#1d4ed8;color:#fff}
+.tag.flat{background:#ffedd5;color:#9a3412}
+.tag.credit{background:#fef9c3;color:#854d0e}
+.actions{display:flex;gap:8px;margin-left:auto}
+.btn{display:inline-block;font:bold 14px Arial,Helvetica,sans-serif;border-radius:8px;padding:10px 18px;min-height:42px;border:0;cursor:pointer;text-decoration:none;text-align:center}
+.accept{background:#15803d;color:#fff}
+.undo{background:#fff;color:#334155;border:1px solid #94a3b8}
+.sms{background:#1d4ed8;color:#fff}
+.acc-note{font-size:12px;color:#475569;margin-top:8px}
+.empty{color:#94a3b8;font-size:14px;padding:14px 0}
+.foot{color:#64748b;font-size:12px;margin-top:10px;line-height:1.6}
+.err{background:#7f1d1d;color:#fee2e2;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:640px){
+  .wrap{padding:18px 14px 28px}
+  h1{font-size:24px}.sub{font-size:13px}
+  .card{padding:16px 14px 16px 20px}
+  .top{flex-wrap:wrap}
+  .lane{font-size:19px}
+  .rate b{font-size:24px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px 10px}
+  .actions{width:100%}
+  .actions .btn{flex:1}
+  .count{width:100%;margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Load Scout: Next Load</h1>
+  <div class="sub" id="carrier"></div>
+  <div class="banner" id="banner" hidden>EXAMPLE DATA: sample layout only, not real loads</div>
+  <div class="truck" id="truck" hidden><b id="truckLine"></b><div id="searchLine"></div></div>
+
+  <div class="filters" id="filters" role="group" aria-label="Filters">
+    <button class="chip" id="fStep" aria-pressed="false">Step deck</button>
+    <button class="chip twic" id="fTwic" aria-pressed="false">TWIC</button>
+    <label class="minbox">Min
+      <select id="minKind" aria-label="Minimum type"><option value="rate">rate $</option><option value="rpm">$/mile</option></select>
+      <input id="minVal" type="number" inputmode="decimal" min="0" step="any" placeholder="any" aria-label="Minimum value">
+    </label>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="err" id="err" hidden>Couldn't load the latest loads. Showing the last ones received.</div>
+
+  <div id="open"></div>
+  <section id="acceptedSec" hidden>
+    <h2>Accepted</h2>
+    <div id="accepted"></div>
+  </section>
+
+  <div class="foot">
+    Best match first &middot; Load Scout only finds loads, so call the broker to book<br>
+    <span id="updated"></span><span id="updatedSep" hidden> &middot; </span>Checks for new loads every 5 min
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var REFRESH_MS = 5 * 60 * 1000;
+  var K_ACC = "freshest1.accepted.v1", K_SEEN = "freshest1.seenIds.v1";
+  var data = null, newIds = {}, accepted = load(K_ACC, {});
+  var filters = {step:false, twic:false, kind:"rate", min:null};
+
+  function load(k, dflt){ try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? dflt : v; } catch(e){ return dflt; } }
+  function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function has(v){ return v !== null && v !== undefined && v !== ""; }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (has(text)) e.textContent = text; return e; }
+  function num(v){ if (!has(v)) return null; var n = typeof v === "number" ? v : parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? null : n; }
+  function money(v){ var n = num(v); return n == null ? (has(v) ? String(v) : "") : "$" + n.toLocaleString("en-US", {maximumFractionDigits: 2}); }
+  function lbs(v){ var n = num(v); return n == null ? (has(v) ? String(v) : "") : n.toLocaleString("en-US") + " lb"; }
+  function mi(v){ var n = num(v); return n == null ? (has(v) ? String(v) : "") : n.toLocaleString("en-US") + " mi"; }
+  function rpm(v){ var n = num(v); return n == null ? (has(v) ? String(v) : "") : "$" + n.toFixed(2) + "/mi"; }
+  function join(parts, sep){ return parts.filter(has).join(sep); }
+  function tagsOf(l){ return Array.isArray(l.tags) ? l.tags.filter(has).map(String) : []; }
+  function up(t){ return t.toUpperCase(); }
+  function isTwic(l){ return tagsOf(l).some(function(t){ return up(t).indexOf("TWIC") >= 0; }); }
+  function isFlat(l){ return tagsOf(l).some(function(t){ return up(t).indexOf("FLATBED LOAD") >= 0; }); }
+  function isStep(l){ return isFlat(l) || tagsOf(l).some(function(t){ var u = up(t); return u.indexOf("STEP DECK") >= 0 || u.indexOf("RAMPS") >= 0; }); }
+  function idOf(l, i){ return has(l.id) ? String(l.id) : "auto:" + join([l.origin, l.destination, l.pickup, l.broker], "|") + (join([l.origin, l.destination, l.pickup, l.broker], "") ? "" : i); }
+  function laneText(l){ return join([l.origin, l.destination], " → "); }
+  function tagClass(t){
+    var u = up(t);
+    if (u.indexOf("TWIC") >= 0) return "twic";
+    if (u.indexOf("FLATBED LOAD") >= 0) return "flat";
+    if (u.indexOf("CREDIT UNKNOWN") >= 0) return "credit";
+    if (u.indexOf("STEP DECK") >= 0 || u.indexOf("RAMPS") >= 0) return "eq";
+    return "dh";
+  }
+  function fmtUpdated(s){
+    if (!has(s)) return "";
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return "Updated " + s;
+    return "Updated " + d.toLocaleString("en-US", {timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) + " CT";
+  }
+
+  var FIELDS = [
+    ["pickup", "Pickup", String], ["drop", "Drop", String], ["weight_lb", "Weight", lbs], ["broker", "Broker", String],
+    ["commodity", "Commodity", String], ["deadhead_mi", "Deadhead", mi], ["load_type", "Load", String], ["source", "Source", String]
+  ];
+
+  function notify(){ return (data && data.notify) || {}; }
+
+  function mailtoFor(l){
+    var to = has(notify().email) ? String(notify().email) : "";
+    var subject = "ACCEPT: " + laneText(l) + " " + money(l.rate);
+    var lines = ["Load: " + laneText(l)];
+    if (has(l.rate)) lines.push("Rate: " + money(l.rate));
+    var rp = join([rpm(l.rate_per_mile), mi(l.miles)], " · "); if (rp) lines.push("Rate per mile / miles: " + rp);
+    FIELDS.forEach(function(f){ if (has(l[f[0]])) lines.push(f[1] + ": " + f[2](l[f[0]])); });
+    var tg = tagsOf(l); if (tg.length) lines.push("Tags: " + tg.join(", "));
+    lines.push("Load ID: " + l._id);
+    if (data && data.carrier) { var c = data.carrier; var cs = join([c.name, c.contact, c.mc, has(c.usdot) ? "USDOT " + c.usdot : ""], " · "); if (cs) lines.push("Carrier: " + cs); }
+    if (data && data.example) lines.push("(Example data: sample layout only)");
+    return {href: "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n")), text: lines.join("\n"), subject: subject};
+  }
+  function smsFor(l){
+    var n = notify().sms; if (!has(n)) return null;
+    var body = "ACCEPT: " + laneText(l) + " " + money(l.rate);
+    var ua = navigator.userAgent || "";
+    var sep = /iPhone|iPad|iPod|Macintosh/.test(ua) ? "&" : "?";
+    return "sms:" + String(n).replace(/[^\d+]/g, "") + sep + "body=" + encodeURIComponent(body);
+  }
+
+  function card(l, isAccepted){
+    var c = el("article", "card" + (isTwic(l) ? " twic" : isFlat(l) ? " flat" : "") + (isAccepted ? " accepted" : ""));
+    c.dataset.id = l._id;
+    var top = el("div", "top");
+    var lane = el("div", "lane");
+    if (has(l.origin)) lane.appendChild(document.createTextNode(l.origin));
+    if (has(l.origin) && has(l.destination)) lane.appendChild(el("span", "arrow", "→"));
+    if (has(l.destination)) lane.appendChild(document.createTextNode(l.destination));
+    if (!isAccepted && newIds[l._id]) lane.appendChild(el("span", "new", "NEW"));
+    top.appendChild(lane);
+    var r = el("div", "rate");
+    if (has(l.rate)) r.appendChild(el("b", "", money(l.rate)));
+    var sub = join([rpm(l.rate_per_mile), mi(l.miles)], " · "); if (sub) r.appendChild(el("span", "", sub));
+    top.appendChild(r);
+    c.appendChild(top);
+
+    var g = el("div", "grid");
+    FIELDS.forEach(function(f){
+      if (!has(l[f[0]])) return;
+      var cell = el("div"); cell.appendChild(el("small", "", f[1])); cell.appendChild(el("span", "", f[2](l[f[0]])));
+      g.appendChild(cell);
+    });
+    c.appendChild(g);
+
+    var bottom = el("div", "bottom");
+    var tags = el("div", "tags");
+    tagsOf(l).forEach(function(t){ tags.appendChild(el("span", "tag " + tagClass(t), t)); });
+    bottom.appendChild(tags);
+    var actions = el("div", "actions");
+    if (isAccepted) {
+      var sms = smsFor(l);
+      if (sms) { var sa = el("a", "btn sms", "Text Carlos"); sa.href = sms; actions.appendChild(sa); }
+      var u = el("button", "btn undo", "Undo"); u.type = "button";
+      u.addEventListener("click", function(){ delete accepted[l._id]; save(K_ACC, accepted); render(); });
+      actions.appendChild(u);
+    } else {
+      var a = el("a", "btn accept", "Accept"); a.href = mailtoFor(l).href;
+      a.addEventListener("click", function(){ accepted[l._id] = new Date().toISOString(); save(K_ACC, accepted); setTimeout(render, 300); });
+      actions.appendChild(a);
+    }
+    bottom.appendChild(actions);
+    c.appendChild(bottom);
+    if (isAccepted) {
+      var when = new Date(accepted[l._id]);
+      c.appendChild(el("div", "acc-note", "Accepted" + (isNaN(when.getTime()) ? "" : " " + when.toLocaleString("en-US", {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"})) + ". Press Send in your email app to notify Carlos."));
+    }
+    return c;
+  }
+
+  function passes(l){
+    if (filters.step && !isStep(l)) return false;
+    if (filters.twic && !isTwic(l)) return false;
+    if (filters.min != null) {
+      var v = num(filters.kind === "rpm" ? l.rate_per_mile : l.rate);
+      if (v == null || v < filters.min) return false;
+    }
+    return true;
+  }
+
+  function render(){
+    if (!data) return;
+    var c = data.carrier || {};
+    document.getElementById("carrier").textContent = join([c.name, c.contact, c.mc, has(c.usdot) ? "USDOT " + c.usdot : ""], "  ·  ");
+    document.getElementById("banner").hidden = data.example !== true;
+    var t = data.truck || {}, s = data.search || {};
+    var tl = join([t.equipment, num(t.max_lb) != null ? lbs(t.max_lb) + " max" : "", t.twic === true ? "TWIC holder" : ""], "  ·  ");
+    var sl = join([has(s.from) ? "Searching from the drop in " + s.from : "", num(s.deadhead_mi) != null ? num(s.deadhead_mi) + " mi deadhead" : "", s.window], ", ");
+    document.getElementById("truckLine").textContent = tl;
+    document.getElementById("searchLine").textContent = sl;
+    document.getElementById("truck").hidden = !(tl || sl);
+    var u = fmtUpdated(data.updated);
+    document.getElementById("updated").textContent = u;
+    document.getElementById("updatedSep").hidden = !u;
+
+    var loads = (Array.isArray(data.loads) ? data.loads : []).map(function(l, i){ var o = Object.assign({}, l); o._id = idOf(l || {}, i); return o; });
+    var open = document.getElementById("open"), acc = document.getElementById("accepted");
+    open.textContent = ""; acc.textContent = "";
+    var openLoads = loads.filter(function(l){ return !accepted[l._id]; });
+    var shown = openLoads.filter(passes);
+    shown.forEach(function(l){ open.appendChild(card(l, false)); });
+    if (!loads.length) open.appendChild(el("div", "empty", "No loads posted yet."));
+    else if (!shown.length) open.appendChild(el("div", "empty", openLoads.length ? "No open loads match these filters." : "No open loads."));
+    var accLoads = loads.filter(function(l){ return accepted[l._id]; });
+    accLoads.forEach(function(l){ acc.appendChild(card(l, true)); });
+    document.getElementById("acceptedSec").hidden = !accLoads.length;
+    var filtered = filters.step || filters.twic || filters.min != null;
+    document.getElementById("count").textContent = filtered ? shown.length + " of " + openLoads.length + " open loads" : openLoads.length + " open load" + (openLoads.length === 1 ? "" : "s");
+  }
+
+  function fetchLoads(){
+    return fetch("loads.json?t=" + Date.now(), {cache: "no-store"})
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){
+        document.getElementById("err").hidden = true;
+        var ids = (Array.isArray(j.loads) ? j.loads : []).map(function(l, i){ return idOf(l || {}, i); });
+        var seen = load(K_SEEN, null);
+        newIds = {};
+        if (Array.isArray(seen)) ids.forEach(function(id){ if (seen.indexOf(id) < 0) newIds[id] = true; });
+        // keep ids that were seen before, so a load that drops off and returns still counts as known
+        var merged = Array.isArray(seen) ? seen.slice() : [];
+        ids.forEach(function(id){ if (merged.indexOf(id) < 0) merged.push(id); });
+        save(K_SEEN, merged.slice(-500));
+        data = j;
+        render();
+      })
+      .catch(function(){ document.getElementById("err").hidden = false; });
+  }
+
+  function toggle(id, key){
+    var b = document.getElementById(id);
+    b.addEventListener("click", function(){ filters[key] = !filters[key]; b.setAttribute("aria-pressed", String(filters[key])); render(); });
+  }
+  toggle("fStep", "step"); toggle("fTwic", "twic");
+  document.getElementById("minKind").addEventListener("change", function(e){ filters.kind = e.target.value; render(); });
+  document.getElementById("minVal").addEventListener("input", function(e){ var v = parseFloat(e.target.value); filters.min = isNaN(v) ? null : v; render(); });
+
+  fetchLoads();
+  setInterval(fetchLoads, REFRESH_MS);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) fetchLoads(); });
+})();
+</script>
+</body>
+</html>
